@@ -64,6 +64,13 @@ Panel {
     root.close()
   }
 
+  // Beside the hero's mark: the shared instructions every agent harness
+  // reads, opened in the editor, exactly like the built-in widget's button.
+  function editInstructions() {
+    root.close()
+    Util.execArgv(["omarchy-agent-instructions", "--edit"])
+  }
+
   // ---------------------------------------------------------------- limits
   //
   // Both providers report the same two shapes: a short rolling session window
@@ -440,6 +447,21 @@ Panel {
                   color: root.foreground
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.display
+                }
+              }
+            }
+
+            // The built-in widget tucks its AGENTS.md button into the hero's
+            // trailing corner; same square, same glyph, same destination.
+            trailingControl: Component {
+              Row {
+                spacing: Style.space(6)
+
+                HeroButton {
+                  fontFamily: root.fontFamily
+                  glyph: "󰈙"
+                  tooltip: I18n.t("agents.editInstructions")
+                  onClicked: root.editInstructions()
                 }
               }
             }
