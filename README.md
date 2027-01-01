@@ -26,10 +26,25 @@ omarchy plugin update kefkadarden.agents
 
 Remove with `omarchy plugin remove kefkadarden.agents`.
 
+### Built-in widget exclusivity
+
+The manifest declares `"clonedFrom": "omarchy.agents"`, which makes this clone
+and Omarchy's built-in agents widget mutually exclusive: they share one bar
+slot. Enabling either one reclaims the slot in place — the bar entry is renamed
+to that id and its settings carry over — so only one of the two can sit on the
+bar, and the other reports as disabled.
+`omarchy plugin enable kefkadarden.agents` puts this widget back;
+`omarchy plugin enable omarchy.agents` puts the built-in one back. Calls to the
+`omarchy.agents` IPC target keep working under either name, because the shell
+routes them to whichever widget currently owns the slot.
+
 ## Panel
 
 - **Hero** — the mark, the tool, and the plan it runs on ("Max 20x", "Pro").
-  Auth and endpoint problems replace the plan line and repeat in a card.
+  Auth and endpoint problems replace the plan line and repeat in a card. The
+  square button in its corner opens `~/.agents/AGENTS.md` in your editor —
+  the instructions file every agent harness reads, same as the built-in
+  widget's.
 - **Subscription switch** — one chip per enabled agent (`h`/`l` or click).
   It appears only when more than one agent is enabled.
 - **Limits** — the percentage of each allowance used, a matching meter, and
