@@ -7,6 +7,25 @@ and draws whatever appears there. `Panel.qml` owns the bar button and the
 popup; `Main.qml` discovers and watches the records (and handles the optional
 cross-device aggregation); `Agent.qml` is the per-record file watcher.
 
+## Install
+
+```bash
+omarchy plugin add https://github.com/kefkadarden/omarchy-agents-plugin.git --enable
+```
+
+That clones the repo into `~/.config/omarchy/plugins/kefkadarden.agents/`,
+validates it, and drops the widget into the bar. It has no dependencies
+beyond Omarchy itself — the usage records come from Omarchy's own
+`omarchy-agent-usage-update` collectors, which ship with the distribution.
+
+Update with:
+
+```bash
+omarchy plugin update kefkadarden.agents
+```
+
+Remove with `omarchy plugin remove kefkadarden.agents`.
+
 ## Panel
 
 - **Hero** — the mark, the tool, and the plan it runs on ("Max 20x", "Pro").
@@ -34,7 +53,7 @@ shows up at the next refresh, so nothing polls the disk waiting for it.
 That self-hiding is why the widget ships in the default bar layout: a machine
 that has never run an AI coding agent draws nothing, and the icon arrives on
 its own the first time a scan finds usage. Drop it with
-`omarchy plugin disable omarchy.agents`.
+`omarchy plugin disable kefkadarden.agents`.
 
 ## Data
 
@@ -46,7 +65,7 @@ record that lands in the directory regardless of who wrote it.
 
 Adding an agent therefore never touches this plugin: ship a collector that
 prints the record contract (see the `claude` and `codex` collectors in
-`bin/`), and the panel gains a tab. An `assets/<id>.svg` mark is optional —
+Omarchy's own `bin/`), and the panel gains a tab. An `assets/<id>.svg` mark is optional —
 with an `assets/<id>-light.svg` twin if the mark needs a dark variant for
 light surfaces — and the bar glyph stands in when there is none.
 
@@ -97,13 +116,15 @@ only adds the meter and the spent-of-funded line under the real figure.
 - Bar icon: left = panel, right = launch agent, middle = next subscription.
 - Panel: `h`/`l` switch subscription, `j`/`k` scroll, `r` or Enter refresh,
   Tab moves to the neighboring bar panel, Esc closes.
-- IPC: `omarchy-shell omarchy.agents <open|close|toggle|refresh|next>`.
+- IPC: `omarchy-shell omarchy.agents <open|close|toggle|refresh|next>`. The
+  built-in id still works: this plugin declares `clonedFrom: omarchy.agents`,
+  so the shell routes those calls here.
 
 ## Settings
 
 Settings live in the widget's entry in `~/.config/omarchy/shell.json`. The
 top-level keys can be set with
-`omarchy bar set omarchy.agents <key> <value>`:
+`omarchy bar set kefkadarden.agents <key> <value>`:
 
 | Key | Default | What it does |
 |---|---|---|
@@ -116,8 +137,8 @@ top-level keys can be set with
 Numbers need `--json`, or they land in `shell.json` as strings:
 
 ```bash
-omarchy bar set omarchy.agents refreshIntervalSec 300 --json
-omarchy bar set omarchy.agents syncDir '~/Sync/agent-usage'
+omarchy bar set kefkadarden.agents refreshIntervalSec 300 --json
+omarchy bar set kefkadarden.agents syncDir '~/Sync/agent-usage'
 ```
 
 Per-agent enablement is nested, and `set` writes its key literally rather
@@ -125,7 +146,7 @@ than walking a dotted path — so pass the whole `providers` object as JSON (or
 edit `shell.json` directly):
 
 ```bash
-omarchy bar set omarchy.agents providers '{
+omarchy bar set kefkadarden.agents providers '{
   "claude": { "enabled": true },
   "codex": { "enabled": false },
   "fireworks": { "enabled": true }
@@ -148,3 +169,24 @@ One caveat on "all-time": the Codex collector only reads native session files
 touched in the last 30 days, and Fireworks requests the last 30 days from its
 billing API, so their totals and day counts cover that window. Claude's cover
 every transcript still on disk.
+
+## Releasing
+
+`omarchy plugin add` and `omarchy plugin update` track the default branch, so
+every install always gets the latest `main`. Tags and GitHub releases are how
+versions are recorded, not how the plugin is fetched. To cut a release:
+
+1. Bump `version` in `manifest.json` to match the tag.
+2. Commit, then tag and push:
+
+   ```bash
+   git commit -am "Release v1.1.0"
+   git tag -a v1.1.0 -m "v1.1.0"
+   git push origin main --tags
+   ```
+
+3. Create the release with notes:
+
+   ```bash
+   gh release create v1.1.0 --generate-notes
+   ```
